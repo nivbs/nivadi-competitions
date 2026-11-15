@@ -29,7 +29,7 @@ export function SessionBuilder() {
   const summary = useMemo(() => summarizeGames(games), [games]);
 
   const add = (winner: PlayerSlug) =>
-    setGames((g) => [...g, { winner, winType: "normal" }]);
+    setGames((g) => [...g, { winner, winType: "normal", timedOut: false }]);
 
   const submit = () => {
     setError(undefined);
@@ -37,7 +37,11 @@ export function SessionBuilder() {
       const res = await createSession({
         playedAt,
         notes,
-        games: games.map((g) => ({ winner: g.winner, winType: g.winType })),
+        games: games.map((g) => ({
+          winner: g.winner,
+          winType: g.winType,
+          timedOut: g.timedOut,
+        })),
       });
       if (!res.ok) {
         setError(res.message);

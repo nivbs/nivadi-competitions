@@ -7,13 +7,13 @@ import { getDb } from "@/db";
 import { games, sessions } from "@/db/schema";
 import { revalidateAll, withContext, type ActionResult } from "@/actions/guard";
 import {
-  gameInputSchema,
+  parseGameInput,
   uuidSchema,
   type GameInput,
 } from "@/lib/validation/session";
 
 function toRow(
-  g: GameInput,
+  g: GameInput & { timedOut: boolean },
   ids: { niv: string; gilad: string },
 ): Omit<typeof games.$inferInsert, "sessionId" | "position"> {
   return {
@@ -23,7 +23,7 @@ function toRow(
     giladTimeUsedSec: g.giladTimeUsedSec ?? null,
     bankSec: g.bankSec ?? null,
     delaySec: g.delaySec ?? null,
-    timedOut: g.timedOut ?? false,
+    timedOut: g.timedOut,
   };
 }
 
@@ -36,7 +36,7 @@ export async function addGame(
   input: GameInput,
 ): Promise<ActionResult<{ data: { sessionId: string; gameId: string } }>> {
   const { t } = await getDict();
-  const parsed = gameInputSchema.safeParse(input);
+  const parsed = parseGameInput(input);
   const parsedId = sessionId === null ? null : uuidSchema.safeParse(sessionId);
   if (!parsed.success || (parsedId && !parsedId.success)) {
     return { ok: false, message: t.actions.invalidGame };
@@ -91,7 +91,7 @@ export async function updateGame(
   input: GameInput,
 ): Promise<ActionResult> {
   const { t } = await getDict();
-  const parsed = gameInputSchema.safeParse(input);
+  const parsed = parseGameInput(input);
   const parsedId = uuidSchema.safeParse(gameId);
   if (!parsed.success || !parsedId.success) {
     return { ok: false, message: t.actions.invalidGame };

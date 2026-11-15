@@ -22,6 +22,13 @@
       "when": 1794556986094,
       "tag": "0002_sessions_and_games",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794558000000,
+      "tag": "0003_time_loss_win_type",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,16 @@ describe("scoring", () => {
     expect(pointsFor("normal")).toBe(1);
     expect(pointsFor("mars")).toBe(2);
     expect(pointsFor("backgammon")).toBe(3);
+    expect(pointsFor("time_loss")).toBe(1);
+  });
+
+  it("counts time-loss wins without mars or backgammon", () => {
+    const s = summarizeGames([
+      { winner: "niv", winType: "time_loss" },
+      { winner: "gilad", winType: "mars" },
+    ]);
+    expect(s.niv).toMatchObject({ games: 1, points: 1, timeLossWins: 1, mars: 0 });
+    expect(s.gilad).toMatchObject({ games: 1, points: 2, mars: 1, timeLossWins: 0 });
   });
 
   it("summarizes games and points separately", () => {

@@ -14,7 +14,11 @@ function session(day: number, games: SessionView["games"], id = String(day)): Se
     summary: summarizeGames(games),
   };
 }
-const g = (winner: "niv" | "gilad", winType: "normal" | "mars" = "normal", timedOut = false) =>
+const g = (
+  winner: "niv" | "gilad",
+  winType: "normal" | "mars" | "time_loss" = "normal",
+  timedOut = false,
+) =>
   ({
     id: Math.random().toString(),
     sessionId: "",
@@ -33,13 +37,14 @@ describe("analyzeSessions", () => {
   it("counts points, mars share, streak and timeouts", () => {
     const a = analyzeSessions([
       session(1, [g("niv", "mars"), g("gilad")]),
-      session(2, [g("gilad"), g("gilad", "normal", true)]),
+      session(2, [g("gilad"), g("gilad", "time_loss", true)]),
     ]);
     expect(a.niv.points).toBe(2);
     expect(a.gilad.points).toBe(3);
     expect(a.nivBigWinShare).toBe(1);
     expect(a.streak).toEqual({ owner: "gilad", length: 3 });
     expect(a.timedOut.niv).toBe(1);
+    expect(a.timeLossWins.gilad).toBe(1);
     expect(a.sessionWins).toEqual({ niv: 1, gilad: 1, ties: 0 });
     expect(a.avgTimeAdvantageSec).toBe(50);
     expect(a.faster).toEqual({ player: "niv", byPct: 50 });

@@ -177,28 +177,30 @@ export function TimerClient({ resume: resumeSession }: { resume: ResumeSession |
 
   const save = (winner: PlayerSlug, winType: WinType) => {
     setError(undefined);
+    const onTime = clock.status === "flagged";
+    const finalType = onTime ? "time_loss" : winType;
     const final = tick(clock, Date.now());
     const used = usedSeconds(final);
     startTransition(async () => {
       const res = await addGame(sessionId, {
         winner,
-        winType,
+        winType: finalType,
         nivTimeUsedSec: used.niv,
         giladTimeUsedSec: used.gilad,
         bankSec: clock.settings.bankSec.niv,
         delaySec: clock.settings.delaySec,
-        timedOut: clock.status === "flagged",
+        timedOut: onTime,
       });
       if (!res.ok) {
         setError(res.message);
         return;
       }
       setSessionId(res.data.sessionId);
-      setScored((s) => [...s, { id: res.data.gameId, winner, winType }]);
+      setScored((s) => [...s, { id: res.data.gameId, winner, winType: finalType }]);
       closeWinner();
-      fx({ kind: "save", winner, winType });
-      if (winType !== "normal") {
-        window.setTimeout(() => fx({ kind: "cube", winner, rain: winType === "backgammon", big: true }), 1900);
+      fx({ kind: "save", winner, winType: finalType });
+      if (finalType !== "normal" && finalType !== "time_loss") {
+        window.setTimeout(() => fx({ kind: "cube", winner, rain: finalType === "backgammon", big: true }), 1900);
       }
       setSavedOpen(true);
     });
@@ -409,6 +411,7 @@ export function TimerClient({ resume: resumeSession }: { resume: ResumeSession |
 
       <WinnerSheet
         open={winnerOpen}
+        mode={clock.status === "flagged" ? "timeLoss" : "board"}
         presetWinner={crownWinner ?? presetWinner}
         timedOutNote={
           flaggedLoser ? t.timer.timeUp(t.players[flaggedLoser]) : undefined

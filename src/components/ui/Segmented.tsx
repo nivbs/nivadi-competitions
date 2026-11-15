@@ -22,14 +22,20 @@ export function Segmented<T extends string>({
   onChange,
   options,
   name,
+  layout = "row",
 }: {
   value: T;
   onChange: (v: T) => void;
   options: Option<T>[];
   name: string;
+  layout?: "row" | "grid";
 }) {
+  const gridClass =
+    layout === "grid"
+      ? "grid grid-cols-2 gap-1"
+      : "grid auto-cols-fr grid-flow-col gap-1";
   return (
-    <div role="radiogroup" aria-label={name} className="grid auto-cols-fr grid-flow-col gap-1 rounded-[var(--radius-md)] bg-[var(--color-border)]/50 p-1 shadow-[inset_0_1px_3px_rgb(38_20_10/0.2)]">
+    <div role="radiogroup" aria-label={name} className={`${gridClass} rounded-[var(--radius-md)] bg-[var(--color-border)]/50 p-1 shadow-[inset_0_1px_3px_rgb(38_20_10/0.2)]`}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -72,6 +78,7 @@ export function WinTypeSelect({
   return (
     <Segmented
       name={t.segmented.winType}
+      layout="grid"
       value={value}
       onChange={onChange}
       options={WIN_TYPES.map((w) => ({

@@ -18,11 +18,17 @@ const he = {
   },
   players: { niv: "ניב", gilad: "גלעד" },
   playerHints: { niv: "Nivi", gilad: "Giladi" },
-  winTypes: { normal: "רגיל", mars: "מארס", backgammon: "בק גמון" },
+  winTypes: {
+    normal: "רגיל",
+    mars: "מארס",
+    backgammon: "בק גמון",
+    time_loss: "ניצחון בזמן",
+  },
   winHints: {
     normal: "היריב כבר הוציא דמקה",
     mars: "היריב עוד לא הוציא אף דמקה",
     backgammon: "ליריב דמקה על הבר או בבית שלך",
+    time_loss: "היריב איבד בגלל שהשעון נגמר (נקודה אחת)",
   },
   common: {
     pts: "נק׳",
@@ -103,7 +109,8 @@ const he = {
     trendSlower: (pct: number) => `עלה ב-${pct}%`,
     trendFlat: "בלי שינוי",
     trendNeed: "צריך עוד נקודה עם שעון כדי לראות אם זה משתפר.",
-    timedOut: "נגמר הזמן בשעון:",
+    timedOut: "נגמר הזמן בשעון (הפסד):",
+    timeLossWins: "ניצחונות בזמן:",
     cardGames: (g: number, m: number, b: number) => `${g} משחקים · ${m} מארס · ${b} בק גמון`,
   },
   builder: {
@@ -250,11 +257,17 @@ const en: Dict = {
   },
   players: { niv: "Niv", gilad: "Gilad" },
   playerHints: { niv: "ניבי", gilad: "גלעדי" },
-  winTypes: { normal: "Normal", mars: "Gammon", backgammon: "Backgammon" },
+  winTypes: {
+    normal: "Normal",
+    mars: "Gammon",
+    backgammon: "Backgammon",
+    time_loss: "Time loss",
+  },
   winHints: {
     normal: "Opponent already bore off a checker",
     mars: "Opponent hasn't borne off any checker",
     backgammon: "Opponent has a checker on the bar or in your home board",
+    time_loss: "Opponent's clock ran out (1 point)",
   },
   common: {
     pts: "pts",
@@ -335,7 +348,8 @@ const en: Dict = {
     trendSlower: (pct: number) => `up ${pct}%`,
     trendFlat: "no change",
     trendNeed: "One more timed point and you can see if this is improving.",
-    timedOut: "Ran out of clock time:",
+    timedOut: "Ran out of clock time (loss):",
+    timeLossWins: "Wins on time:",
     cardGames: (g, m, b) => `${g} games · ${m} gammon · ${b} backgammon`,
   },
   builder: {

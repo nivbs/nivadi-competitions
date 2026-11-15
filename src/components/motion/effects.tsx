@@ -64,7 +64,9 @@ function SaveFx({ event, onDone }: { event: Extract<FxEvent, { kind: "save" }>; 
       tl.call(() => bonk(), [], flickAt);
       tl.fromTo(word, { scale: 0, autoAlpha: 0, rotation: -12 * dir }, { scale: 1.25, autoAlpha: 1, rotation: 8 * dir, duration: 0.25, ease: "back.out(3)" }, flickAt);
       tl.to(victim, { x: -dir * 420, y: -300, rotation: -dir * 1080, duration: 0.8, ease: "power3.in" }, flickAt);
-      if (event.winType !== "normal") tl.call(() => shakeChrome(event.winType === "backgammon" ? 10 : 6), [], flickAt);
+      if (event.winType !== "normal" && event.winType !== "time_loss") {
+        tl.call(() => shakeChrome(event.winType === "backgammon" ? 10 : 6), [], flickAt);
+      }
       tl.to(word, { autoAlpha: 0, y: -24, duration: 0.3 }, flickAt + 0.7);
       tl.to(hoppers, { autoAlpha: 0, duration: 0.35 }, "+=0.35");
       return () => {

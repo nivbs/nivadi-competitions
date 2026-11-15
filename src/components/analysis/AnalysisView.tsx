@@ -24,6 +24,7 @@ export type AnalysisViewProps = {
     sessionWins: string;
     bigWinShare: string;
     timedOut: string;
+    timeLossWins: string;
   };
   footnotes: {
     streak: string;
@@ -31,6 +32,7 @@ export type AnalysisViewProps = {
     timeLine: string;
     players: { niv: string; gilad: string };
     timedOut: { niv: number; gilad: number };
+    timeLossWins: { niv: number; gilad: number };
   };
 };
 
@@ -143,6 +145,11 @@ export function AnalysisView({ analysis: a, title, sessionsGamesLabel, versusLab
         <p>{footnotes.streak}</p>
         <p>{footnotes.pace}</p>
         <p>{footnotes.timeLine}</p>
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
+          <span>{statLabels.timeLossWins}</span>
+          <PlayerMark player="niv" label={`${footnotes.players.niv} ${footnotes.timeLossWins.niv}`} size={16} />
+          <PlayerMark player="gilad" label={`${footnotes.players.gilad} ${footnotes.timeLossWins.gilad}`} size={16} />
+        </p>
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
           <span>{statLabels.timedOut}</span>
           <PlayerMark player="niv" label={`${footnotes.players.niv} ${footnotes.timedOut.niv}`} size={16} />

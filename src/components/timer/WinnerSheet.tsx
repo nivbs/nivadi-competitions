@@ -9,15 +9,16 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useI18n } from "@/lib/i18n/client";
 import { CrownIcon } from "@/components/ui/icons";
 import {
+  BOARD_WIN_TYPES,
   PLAYER_SLUGS,
   WIN_POINTS,
-  WIN_TYPES,
   type PlayerSlug,
   type WinType,
 } from "@/lib/scoring";
 
 type Props = {
   open: boolean;
+  mode: "board" | "timeLoss";
   /** Preselect (e.g. the opponent of a flagged player). */
   presetWinner: PlayerSlug | null;
   timedOutNote?: string;
@@ -28,7 +29,17 @@ type Props = {
   onAbortGame?: () => void;
 };
 
-export function WinnerSheet({ open, presetWinner, timedOutNote, pending, error, onClose, onSave, onAbortGame }: Props) {
+export function WinnerSheet({
+  open,
+  mode,
+  presetWinner,
+  timedOutNote,
+  pending,
+  error,
+  onClose,
+  onSave,
+  onAbortGame,
+}: Props) {
   const { t } = useI18n();
   const titleId = useId();
   const [picked, setPicked] = useState<PlayerSlug | null>(null);
@@ -52,6 +63,8 @@ export function WinnerSheet({ open, presetWinner, timedOutNote, pending, error, 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, faceGilad, onClose]);
+
+  const winTypes = mode === "timeLoss" ? (["time_loss"] as const) : BOARD_WIN_TYPES;
 
   const body = (
     <>
@@ -79,7 +92,7 @@ export function WinnerSheet({ open, presetWinner, timedOutNote, pending, error, 
         </div>
       ) : (
         <div className={faceGilad ? "space-y-1.5" : "space-y-3"}>
-          {WIN_TYPES.map((w) => (
+          {winTypes.map((w) => (
             <button
               key={w}
               type="button"

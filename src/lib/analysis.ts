@@ -40,6 +40,7 @@ export type Analysis = {
   /** Average clock per game, per session, and per Jerusalem calendar day. */
   pace: Pace;
   timedOut: { niv: number; gilad: number };
+  timeLossWins: { niv: number; gilad: number };
   streak: { owner: PlayerSlug | null; length: number };
   gamesPerWeek: number | null;
 };
@@ -141,14 +142,19 @@ export function analyzeSessions(sessions: SessionView[]): Analysis {
   const giladTimes: number[] = [];
   const advantages: number[] = [];
   const timedOut = { niv: 0, gilad: 0 };
+  const timeLossWins = { niv: 0, gilad: 0 };
   for (const g of allGames) {
     if (g.nivTimeUsedSec != null && g.giladTimeUsedSec != null) {
       nivTimes.push(g.nivTimeUsedSec);
       giladTimes.push(g.giladTimeUsedSec);
       advantages.push(g.giladTimeUsedSec - g.nivTimeUsedSec);
     }
-    // The player who ran out of time is the opponent of the winner.
-    if (g.timedOut) timedOut[opponentOf(g.winner)] += 1;
+    if (g.winType === "time_loss") {
+      timeLossWins[g.winner] += 1;
+      timedOut[opponentOf(g.winner)] += 1;
+    } else if (g.timedOut) {
+      timedOut[opponentOf(g.winner)] += 1;
+    }
   }
 
   let owner: PlayerSlug | null = null;
@@ -186,6 +192,7 @@ export function analyzeSessions(sessions: SessionView[]): Analysis {
     faster: fasterPlayer(avgNiv, avgGilad),
     pace: buildPace(chrono, allGames),
     timedOut,
+    timeLossWins,
     streak: { owner, length },
     gamesPerWeek,
   };

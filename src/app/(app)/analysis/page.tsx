@@ -49,7 +49,12 @@ export default async function AnalysisPage() {
         gilad: t.players.gilad,
         vs: t.analysis.vs,
         pts: t.common.pts,
-        rows: { wins: t.common.games, mars: t.winTypes.mars, backgammon: t.winTypes.backgammon },
+        rows: {
+          wins: t.common.games,
+          mars: t.winTypes.mars,
+          backgammon: t.winTypes.backgammon,
+          timeLoss: t.winTypes.time_loss,
+        },
         summary: lead,
       }}
       statLabels={{
@@ -57,6 +62,7 @@ export default async function AnalysisPage() {
         sessionWins: t.analysis.sessionWins,
         bigWinShare: t.analysis.bigWinShare,
         timedOut: t.analysis.timedOut,
+        timeLossWins: t.analysis.timeLossWins,
       }}
       footnotes={{
         streak,
@@ -64,6 +70,7 @@ export default async function AnalysisPage() {
         timeLine,
         players: { niv: t.players.niv, gilad: t.players.gilad },
         timedOut: a.timedOut,
+        timeLossWins: a.timeLossWins,
       }}
     />
   );

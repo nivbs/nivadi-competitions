@@ -35,6 +35,7 @@ export const winTypeEnum = pgEnum("win_type", [
   "normal",
   "mars",
   "backgammon",
+  "time_loss",
 ]);
 
 /** A sitting: several games played in a row. Score is derived from games. */

@@ -6,14 +6,19 @@ import { WinTypeSelect, WinnerSelect } from "@/components/ui/Segmented";
 import { TrashIcon } from "@/components/ui/icons";
 import { formatClock } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/client";
-import type { PlayerSlug, WinType } from "@/lib/scoring";
+import { isTimeLoss, type PlayerSlug, type WinType } from "@/lib/scoring";
 
 export type EditableGame = {
   winner: PlayerSlug;
   winType: WinType;
+  timedOut?: boolean;
   nivTimeUsedSec?: number | null;
   giladTimeUsedSec?: number | null;
 };
+
+function withWinType(game: EditableGame, winType: WinType): EditableGame {
+  return { ...game, winType, timedOut: isTimeLoss(winType) };
+}
 
 /** One editable game: winner, win type, delete. Shared by the log builder and the session editor. */
 export function GameRow({
@@ -41,7 +46,7 @@ export function GameRow({
       </div>
       <div className="mt-2 space-y-2">
         <WinnerSelect value={game.winner} onChange={(winner) => onChange({ ...game, winner })} />
-        <WinTypeSelect value={game.winType} onChange={(winType) => onChange({ ...game, winType })} />
+        <WinTypeSelect value={game.winType} onChange={(winType) => onChange(withWinType(game, winType))} />
       </div>
       {hasTime ? (
         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-[var(--color-ink-muted)]" dir="ltr">

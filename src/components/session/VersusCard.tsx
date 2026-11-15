@@ -8,7 +8,7 @@ export type VersusLabels = {
   gilad: string;
   vs: string;
   pts: string;
-  rows: { wins: string; mars: string; backgammon: string };
+  rows: { wins: string; mars: string; backgammon: string; timeLoss: string };
   summary: string;
 };
 
@@ -70,6 +70,7 @@ export function VersusCard({ niv, gilad, labels }: { niv: PlayerTally; gilad: Pl
     { label: labels.rows.wins, n: niv.games, g: gilad.games },
     { label: labels.rows.mars, n: niv.mars, g: gilad.mars },
     { label: labels.rows.backgammon, n: niv.backgammons, g: gilad.backgammons },
+    { label: labels.rows.timeLoss, n: niv.timeLossWins, g: gilad.timeLossWins },
   ];
   const nivLeads = niv.points > gilad.points;
   const giladLeads = gilad.points > niv.points;

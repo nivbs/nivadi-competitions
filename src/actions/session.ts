@@ -55,7 +55,7 @@ export async function createSession(
         giladTimeUsedSec: g.giladTimeUsedSec ?? null,
         bankSec: g.bankSec ?? null,
         delaySec: g.delaySec ?? null,
-        timedOut: g.timedOut ?? false,
+        timedOut: g.winType === "time_loss",
       })),
     );
 

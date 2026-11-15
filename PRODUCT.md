@@ -16,7 +16,7 @@ Next.js with TypeScript and React; deployed on Vercel (Hobby). Neon Postgres for
 
 ## Product Purpose
 
-A web application for logging head-to-head competition results, starting with backgammon (Hebrew name: שש בש). A record is a **session** of games played in a row. Each game stores its winner, **win type** (normal = 1 point, Mars/gammon = 2, backgammon = 3) and **per-player clock time used**. The built-in clock has a configurable bank and per-move delay (default 6:00 + 12s) and resets per game. The product should support **analysis derived from cumulative results**, including statistics that incorporate time usage—not only win/loss and scores in isolation.
+A web application for logging head-to-head competition results, starting with backgammon (Hebrew name: שש בש). A record is a **session** of games played in a row. Each game stores its winner, **win type** (normal = 1 point, Mars/gammon = 2, backgammon = 3, **time loss** = 1 when the opponent’s clock runs out) and **per-player clock time used**. The built-in clock has a configurable bank and per-move delay (default 6:00 + 12s) and resets per game. The product should support **analysis derived from cumulative results**, including statistics that incorporate time usage—not only win/loss and scores in isolation.
 
 ## Positioning
 
@@ -36,7 +36,7 @@ A **couple-only competition ledger** that treats **clock time** as structured ma
 - **Routes (Operate surfaces):** home dashboard, session **log** editor, **timer**, cumulative **analysis**, session **history** (list and detail), and **sign-in** (site gate + player pick).
 - Log **two-player** match results; **initial game:** backgammon (שש בש). Code is competition-scoped so additional games *could* be added later; **none are planned** (**confirmed**).
 - Capture **games per session** with win type, **optional notes**, **date played**, and **per-player clock time used**; full edit and delete (bank and delay are configurable; default 6:00 + 12s per game).
-- **Cumulative analysis** (from stored sessions/games), including: session and game totals; per-player tallies; session win counts; game win rate; share of wins that were Mars/backgammon; average clock time used and time advantage; timeout counts; current win streak; estimated games per week (**confirmed** in codebase; presentation may evolve).
+- **Cumulative analysis** (from stored sessions/games), including: session and game totals; per-player tallies; session win counts; game win rate; share of wins that were Mars/backgammon; average clock time used and time advantage; **wins and losses on time** (time-loss win type); timeout counts; current win streak; estimated games per week (**confirmed** in codebase; presentation may evolve).
 
 ### Technical and product constraints
 
