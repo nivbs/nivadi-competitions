@@ -15,7 +15,8 @@ import { addGame, deleteGame } from "@/actions/game";
 import { closeOpenSession } from "@/actions/session";
 import { ClockSettingsSheet } from "@/components/timer/ClockSettingsSheet";
 import { useChampionsAnthem } from "@/components/timer/useChampionsAnthem";
-import { beep, buzz, useWakeLock } from "@/components/timer/useWakeLock";
+import { useSadViolin } from "@/components/timer/useSadViolin";
+import { buzz, useWakeLock } from "@/components/timer/useWakeLock";
 import { WinnerSheet } from "@/components/timer/WinnerSheet";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useI18n } from "@/lib/i18n/client";
@@ -79,7 +80,15 @@ export function TimerClient({ resume: resumeSession }: { resume: ResumeSession |
   const [now, setNow] = useState(0);
 
   const [winnerOpen, setWinnerOpen] = useState(false);
-  useChampionsAnthem(winnerOpen);
+  const [fromTimeoutOpen, setFromTimeoutOpen] = useState(false);
+  const [timeoutCeremonyDone, setTimeoutCeremonyDone] = useState(true);
+  const [sadPlaying, setSadPlaying] = useState(false);
+  const championsReady = !fromTimeoutOpen || timeoutCeremonyDone;
+  useChampionsAnthem(winnerOpen && championsReady);
+  useSadViolin(sadPlaying, () => {
+    setTimeoutCeremonyDone(true);
+    setSadPlaying(false);
+  });
   const [crownWinner, setCrownWinner] = useState<PlayerSlug | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -132,13 +141,17 @@ export function TimerClient({ resume: resumeSession }: { resume: ResumeSession |
   // When flagged: signal and open winner sheet.
   const flagged = clock.status === "flagged" ? clock.flagged : null;
   useEffect(() => {
-    if (flagged) {
-      beep();
-      buzz([200, 100, 200]);
-      fx({ kind: "flag", loser: flagged });
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setWinnerOpen(true);
-    }
+    if (!flagged) return;
+    buzz([200, 100, 200]);
+    fx({ kind: "flag", loser: flagged });
+    const reduced =
+      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* eslint-disable react-hooks/set-state-in-effect -- ceremony + winner sheet on clock flag */
+    setFromTimeoutOpen(true);
+    setTimeoutCeremonyDone(reduced);
+    setSadPlaying(!reduced);
+    setWinnerOpen(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [flagged, fx]);
 
   const summary = useMemo(() => summarizeGames(scored), [scored]);
@@ -170,9 +183,16 @@ export function TimerClient({ resume: resumeSession }: { resume: ResumeSession |
     setWinnerOpen(true);
   };
 
+  const resetTimeoutCeremony = () => {
+    setFromTimeoutOpen(false);
+    setTimeoutCeremonyDone(true);
+    setSadPlaying(false);
+  };
+
   const closeWinner = () => {
     setWinnerOpen(false);
     setCrownWinner(null);
+    resetTimeoutCeremony();
   };
 
   const save = (winner: PlayerSlug, winType: WinType) => {
@@ -213,7 +233,9 @@ export function TimerClient({ resume: resumeSession }: { resume: ResumeSession |
 
   const abortGame = () => {
     setError(undefined);
-    closeWinner();
+    resetTimeoutCeremony();
+    setWinnerOpen(false);
+    setCrownWinner(null);
     setClock(createClock(clock.settings));
   };
 

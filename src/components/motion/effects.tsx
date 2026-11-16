@@ -7,7 +7,7 @@ import { useRef } from "react";
 import { Checker } from "@/components/board/Checker";
 import { Die, type DieFace } from "@/components/board/Die";
 import { DoublingCube } from "@/components/board/DoublingCube";
-import { bonk, crash } from "@/components/motion/sound";
+import { bonk } from "@/components/motion/sound";
 import { CrownIcon, FlagIcon } from "@/components/ui/icons";
 import { useI18n } from "@/lib/i18n/client";
 import { WIN_POINTS, opponentOf, type WinType } from "@/lib/scoring";
@@ -192,7 +192,9 @@ function RattleFx({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** Timeout: a heavy flag drops on the loser's half with a cymbal crash. */
+const CRY_EMOJIS = ["😭", "😢", "💧", "😭", "😢", "💧", "😭", "😢", "💧", "😭"] as const;
+
+/** Timeout: flag drop, chrome shake, crying emojis for the sad-violin sting (~4.7s). */
 function FlagFx({ event, onDone }: { event: Extract<FxEvent, { kind: "flag" }>; onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const top = event.loser === "gilad"; // Gilad's half is the upper, flipped one.
@@ -200,14 +202,36 @@ function FlagFx({ event, onDone }: { event: Extract<FxEvent, { kind: "flag" }>; 
     () => {
       const q = gsap.utils.selector(root.current!);
       const flag = q("[data-flag]");
+      const tears = q("[data-cry]");
       const tl = gsap.timeline({ onComplete: onDone });
       tl.fromTo(flag, { y: top ? "-60vh" : "-120vh", scale: 1.6, rotation: top ? 200 : 20 }, { y: 0, scale: 1, rotation: top ? 180 : 0, duration: 0.7, ease: "bounce.out" });
       tl.call(() => {
-        crash();
-        shakeChrome(10, 11);
-        gsap.fromTo(root.current, { x: -12 }, { x: 12, duration: 0.04, repeat: 9, yoyo: true, ease: "none", clearProps: "x" });
+        shakeChrome(8, 9);
+        gsap.fromTo(root.current, { x: -10 }, { x: 10, duration: 0.04, repeat: 7, yoyo: true, ease: "none", clearProps: "x" });
       }, [], 0.22);
-      tl.to(flag, { autoAlpha: 0, scale: 0.6, duration: 0.4 }, "+=1.1");
+      tl.fromTo(
+        tears,
+        { scale: 0, autoAlpha: 0, y: top ? 40 : -40 },
+        { scale: 1, autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.07, ease: "back.out(2.2)" },
+        0.35,
+      );
+      tears.forEach((el, i) => {
+        const start = 0.9 + i * 0.08;
+        tl.to(
+          el,
+          {
+            keyframes: [
+              { scale: 1.12, y: "+=6", duration: 0.22, ease: "sine.inOut" },
+              { scale: 0.96, y: "-=10", duration: 0.28, ease: "sine.inOut" },
+              { scale: 1.08, y: "+=4", duration: 0.2, ease: "sine.inOut" },
+            ],
+          },
+          start,
+        );
+        tl.to(el, { rotation: i % 2 === 0 ? 14 : -14, duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut" }, start);
+      });
+      tl.to(tears, { autoAlpha: 0.35, duration: 0.25, yoyo: true, repeat: 5, ease: "sine.inOut" }, 1.2);
+      tl.to([flag, ...tears], { autoAlpha: 0, scale: 0.65, duration: 0.45, stagger: 0.03, ease: "power2.in" }, 4.15);
       return () => {
         tl.kill();
       };
@@ -216,6 +240,21 @@ function FlagFx({ event, onDone }: { event: Extract<FxEvent, { kind: "flag" }>; 
   );
   return (
     <div ref={root} className={layer} aria-hidden>
+      <div
+        className={`pointer-events-none absolute inset-x-0 flex flex-wrap items-center justify-center gap-2 px-6 ${top ? "top-[8%]" : "bottom-[12%]"}`}
+        dir="ltr"
+      >
+        {CRY_EMOJIS.map((glyph, i) => (
+          <span
+            key={i}
+            data-cry
+            className="select-none text-[2.75rem] leading-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
+            style={{ opacity: 0 }}
+          >
+            {glyph}
+          </span>
+        ))}
+      </div>
       <div className={`absolute inset-x-0 flex justify-center ${top ? "top-[24%]" : "bottom-[28%]"}`}>
         <span data-flag className="flex h-36 w-36 items-center justify-center rounded-full bg-[var(--color-danger)] text-white shadow-[var(--shadow-die)] ring-4 ring-[var(--color-cream)]">
           <FlagIcon width={76} height={76} />
