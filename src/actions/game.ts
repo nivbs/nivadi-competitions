@@ -45,6 +45,7 @@ export async function addGame(
   return withContext<{ data: { sessionId: string; gameId: string } }>(async ({ competition, niv, gilad }) => {
     const db = getDb();
     let sid: string;
+    let createdSession = false;
     if (parsedId?.success) {
       sid = parsedId.data;
       const [existing] = await db
@@ -58,31 +59,39 @@ export async function addGame(
         .values({ competitionId: competition.id, playedAt: new Date() })
         .returning({ id: sessions.id });
       sid = row.id;
+      createdSession = true;
     }
 
-    const [last] = await db
-      .select({ position: games.position })
-      .from(games)
-      .where(eq(games.sessionId, sid))
-      .orderBy(desc(games.position))
-      .limit(1);
+    try {
+      const [last] = await db
+        .select({ position: games.position })
+        .from(games)
+        .where(eq(games.sessionId, sid))
+        .orderBy(desc(games.position))
+        .limit(1);
 
-    const [game] = await db
-      .insert(games)
-      .values({
-        ...toRow(parsed.data, { niv: niv.id, gilad: gilad.id }),
-        sessionId: sid,
-        position: (last?.position ?? 0) + 1,
-      })
-      .returning({ id: games.id });
+      const [game] = await db
+        .insert(games)
+        .values({
+          ...toRow(parsed.data, { niv: niv.id, gilad: gilad.id }),
+          sessionId: sid,
+          position: (last?.position ?? 0) + 1,
+        })
+        .returning({ id: games.id });
 
-    await db
-      .update(sessions)
-      .set({ updatedAt: new Date() })
-      .where(eq(sessions.id, sid));
+      await db
+        .update(sessions)
+        .set({ updatedAt: new Date() })
+        .where(eq(sessions.id, sid));
 
-    revalidateAll();
-    return { ok: true, data: { sessionId: sid, gameId: game.id } };
+      revalidateAll();
+      return { ok: true, data: { sessionId: sid, gameId: game.id } };
+    } catch (error) {
+      if (createdSession) {
+        await db.delete(sessions).where(eq(sessions.id, sid));
+      }
+      throw error;
+    }
   });
 }
 

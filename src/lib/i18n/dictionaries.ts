@@ -202,11 +202,11 @@ const he = {
       steps: [] as string[],
     },
     schema_missing: {
-      title: "הטבלאות עדיין לא נוצרו ב-Neon",
-      body: "החיבור ל-Neon עובד, אבל הסכמה לא הוחלה. זה מה שקורה אחרי פריסה ראשונה — לא תקלה בכניסה.",
+      title: "הסכמה במסד הנתונים לא מעודכנת",
+      body: "החיבור ל-Neon עובד, אבל חסרים טבלאות או ערכי סכמה שהאפליקציה צריכה, למשל ניצחון בזמן.",
       steps: [
-        "מקומית: npm run db:push ואז npm run db:seed",
-        "ב-Vercel: הריצו את אותן פקודות מול מסד הייצור (או העתיקו את SQL מ-drizzle/)",
+        "מקומית: npm run db:migrate ואז npm run db:seed",
+        "בייצור: פריסת Vercel מריצה db:migrate אוטומטית; אפשר גם להריץ אותה מול מסד הייצור",
       ],
     },
     not_seeded: {
@@ -227,9 +227,10 @@ const he = {
     sessionFinished: "הסשן הסתיים.",
     sessionDeleted: "הסשן נמחק.",
     fixFields: "נא לתקן את השדות.",
-    dbNotReady: "מסד הנתונים עדיין לא מוכן. הריצו db:push ו-db:seed (ראו הודעה בדף הבית).",
+    dbNotReady: "מסד הנתונים עדיין לא מוכן. הריצו db:migrate ו-db:seed (ראו הודעה בדף הבית).",
     notSeeded: "שחקנים לא אותחלו. הריצו npm run db:seed לאחר המיגרציה.",
     needPlayer: "צריך לבחור שחקן כדי לשמור.",
+    saveFailed: "לא הצלחנו לשמור. נסו שוב.",
     validation: {
       date_required: "בחרו תאריך",
       games_min: "הוסיפו לפחות משחק אחד",
@@ -440,11 +441,11 @@ const en: Dict = {
       steps: [],
     },
     schema_missing: {
-      title: "Tables haven't been created in Neon yet",
-      body: "The Neon connection works, but the schema hasn't been applied. This is expected after a first deploy, not a sign-in failure.",
+      title: "The database schema is out of date",
+      body: "The Neon connection works, but tables or schema values the app needs are missing, such as time-loss wins.",
       steps: [
-        "Locally: npm run db:push then npm run db:seed",
-        "On Vercel: run the same commands against the production database (or copy the SQL from drizzle/)",
+        "Locally: npm run db:migrate then npm run db:seed",
+        "In production: a Vercel production deploy runs db:migrate automatically, or run it against the production database",
       ],
     },
     not_seeded: {
@@ -465,9 +466,10 @@ const en: Dict = {
     sessionFinished: "Session finished.",
     sessionDeleted: "Session deleted.",
     fixFields: "Please fix the fields.",
-    dbNotReady: "The database isn't ready yet. Run db:push and db:seed (see the notice on the home page).",
+    dbNotReady: "The database isn't ready yet. Run db:migrate and db:seed (see the notice on the home page).",
     notSeeded: "Players haven't been seeded. Run npm run db:seed after the migration.",
     needPlayer: "Choose a player to save.",
+    saveFailed: "Could not save. Try again.",
     validation: {
       date_required: "Pick a date",
       games_min: "Add at least one game",

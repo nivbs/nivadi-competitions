@@ -42,7 +42,8 @@ export async function withContext<T extends object = object>(
     if (isDatabaseSetupError(error)) {
       return { ok: false, message: t.actions.dbNotReady };
     }
-    throw error;
+    console.error("[action]", error);
+    return { ok: false, message: t.actions.saveFailed };
   }
 }
 

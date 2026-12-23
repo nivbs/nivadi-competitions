@@ -22,8 +22,10 @@
 3. החלת הסכמה על Neon:
 
    ```bash
-   npm run db:push
+   npm run db:migrate
    ```
+
+   `db:migrate` מריץ את קבצי `drizzle/` לפי היומן, ומסמן מיגרציות ישנות כהוחלו אם המסד כבר נוצר עם `db:push`.
 
 4. Seed — שחקנים (ניב, גלעד) ותחרות “שש בש”:
 
@@ -34,24 +36,25 @@
 5. הרצה מקומית:
 
    ```bash
-   npm run db:apply-sessions   # פעם אחת אחרי עדכון קוד (מיגרציית sessions/games)
+   npm run db:migrate
    npm run db:seed
    npm run dev
    ```
 
    פתחו **http://localhost:3000** — תופנו לכניסה (`/sign-in?step=gate`, סיסמת אתר ברירת מחדל `GN110225`, ואז בחירת ניב/גלעד).
 
-6. **Vercel:** חברו את הריפו, הגדירו `DATABASE_URL` ו־`SESSION_SECRET` בדשבורד, והריצו `db:push` + `db:seed` מול מסד הייצור (או דרך SQL). הגדירו גם `CRON_SECRET` — קרון יומי (05:00 UTC, תואם מגבלות Hobby) סוגר סשנים פתוחים ללא משחק חדש מעל 15 דקות (`vercel.json` → `/api/cron/close-idle-sessions`).
+6. **Vercel:** חברו את הריפו, הגדירו `DATABASE_URL` ו־`SESSION_SECRET` בדשבורד. פריסת **production** מריצה `db:migrate` לפני `next build`, כך שסכמה חדשה (למשל `time_loss`) לא נשארת מאחור. פריסות preview לא משנות את מסד הייצור. אם `DATABASE_URL_UNPOOLED` קיים, המיגרציה משתמשת בו. הגדירו גם `CRON_SECRET` — קרון יומי (05:00 UTC, תואם מגבלות Hobby) סוגר סשנים פתוחים ללא משחק חדש מעל 15 דקות (`vercel.json` → `/api/cron/close-idle-sessions`).
 
 ## סקריפטים
 
 | סקריפט | תיאור |
 |--------|--------|
 | `npm run dev` | שרת פיתוח |
-| `npm run build` | בנייה לייצור |
+| `npm run build` | בנייה לייצור (ב-production של Vercel כולל מיגרציה) |
 | `npm run lint` | ESLint |
 | `npm run db:generate` | יצירת קבצי מיגרציה מ־`src/db/schema.ts` |
-| `npm run db:push` | דחיפת הסכמה ל־DB (מתאים לפיתוח) |
+| `npm run db:migrate` | החלת מיגרציות Drizzle על המסד |
+| `npm run db:push` | דחיפת הסכמה ל־DB (מתאים לפיתוח בלבד) |
 | `npm run db:seed` | נתוני התחלה |
 | `npm test` | בדיקות יחידה (ניקוד, שעון, ניתוח) |
 | `npm run db:studio` | Drizzle Studio |
@@ -65,4 +68,4 @@ A newer Impeccable (v4.8.0) is available; this project used the installed skill 
 
 ## מעבר לסשנים (חד־פעמי)
 
-המיגרציה `0002_sessions_and_games` מוחקת את הטבלה הישנה `matches` ויוצרת `sessions` ו־`games`. **צרו גיבוי / ענף Neon לפני** הרצת `npm run db:push` על הייצור, ואז הזינו מחדש את המשחקים הישנים דרך `/log` (סימון מארס לפי הצורך).
+המיגרציה `0002_sessions_and_games` מוחקת את הטבלה הישנה `matches` ויוצרת `sessions` ו־`games`. **צרו גיבוי / ענף Neon לפני** החלת סכמה על הייצור. `db:migrate` מזהה מסד שכבר כולל `sessions`/`games` ולא מריץ מחדש את `0000`.

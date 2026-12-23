@@ -45,19 +45,24 @@ export async function createSession(
       })
       .returning({ id: sessions.id });
 
-    await db.insert(games).values(
-      data.games.map((g, i) => ({
-        sessionId: row.id,
-        position: i + 1,
-        winnerPlayerId: g.winner === "niv" ? niv.id : gilad.id,
-        winType: g.winType,
-        nivTimeUsedSec: g.nivTimeUsedSec ?? null,
-        giladTimeUsedSec: g.giladTimeUsedSec ?? null,
-        bankSec: g.bankSec ?? null,
-        delaySec: g.delaySec ?? null,
-        timedOut: g.winType === "time_loss",
-      })),
-    );
+    try {
+      await db.insert(games).values(
+        data.games.map((g, i) => ({
+          sessionId: row.id,
+          position: i + 1,
+          winnerPlayerId: g.winner === "niv" ? niv.id : gilad.id,
+          winType: g.winType,
+          nivTimeUsedSec: g.nivTimeUsedSec ?? null,
+          giladTimeUsedSec: g.giladTimeUsedSec ?? null,
+          bankSec: g.bankSec ?? null,
+          delaySec: g.delaySec ?? null,
+          timedOut: g.winType === "time_loss",
+        })),
+      );
+    } catch (error) {
+      await db.delete(sessions).where(eq(sessions.id, row.id));
+      throw error;
+    }
 
     revalidateAll();
     return { ok: true, message: t.actions.sessionSaved, data: { id: row.id } };

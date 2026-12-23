@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import type { CompetitionContext } from "@/lib/competition-context/types";
 import { isDatabaseSetupError } from "@/lib/db-errors";
 import { getActiveCompetition, getPlayersBySlug } from "@/lib/queries";
+import { winTypeHasTimeLoss } from "@/lib/schema-ready";
 
 export async function loadCompetitionContext(): Promise<CompetitionContext> {
   await io();
@@ -19,6 +20,10 @@ export async function loadCompetitionContext(): Promise<CompetitionContext> {
 
     if (!competition || !niv || !gilad) {
       return { ready: false, reason: "not_seeded" };
+    }
+
+    if (!(await winTypeHasTimeLoss())) {
+      return { ready: false, reason: "schema_missing" };
     }
 
     return { ready: true, competition, niv, gilad };
